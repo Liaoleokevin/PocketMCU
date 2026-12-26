@@ -2,7 +2,7 @@
 
 **An Android app for developing microcontrollers from a phone**: plug the board into the phone with an OTG cable, write code, compile with one tap, flash with one tap, and watch the serial output — no PC required.
 
-Current version: **4.1.0** (versionCode 47, minSdk 26 / Android 8.0+, targetSdk 28 by design)
+Current version: **4.1.3** (versionCode 50, minSdk 26 / Android 8.0+, targetSdk 28 by design)
 Languages: **中文 / English** — switch in the ☰ drawer footer; the app restarts and remembers your choice.
 
 > 中文说明：[README.md](README.md)
@@ -23,7 +23,7 @@ The primary target is the **Lanqiao Cup CT117E-M4 (STM32G431RBT6)** board, along
 
 ---
 
-## Features in 4.1.0
+## Features in 4.1.3
 
 | Module | Description |
 |---|---|
@@ -44,7 +44,7 @@ The primary target is the **Lanqiao Cup CT117E-M4 (STM32G431RBT6)** board, along
 
 ## Quick start (CT117E-M4)
 
-1. Build or download `PocketMCU-4.1.0.apk` (Android 8.0+, USB Host / OTG required; internet needed on first compile, Wi-Fi recommended).
+1. Download `PocketMCU-4.1.3.apk` from Releases (Android 8.0+, USB Host / OTG required; internet needed on first compile, Wi-Fi recommended).
 2. Connect the board's **flash port (CN2, DAPLink side)** to the phone with a Type-C **data** cable; ensure jumpers **J6 (SWCLK) / J7 (NRST) / J8 (SWDIO)** are fitted; allow the USB device prompt.
 3. Choose **Lanqiao Cup CT117E-M4 (STM32G431RBT6)** in the board dropdown (or tap Detect after plugging in), then write code or paste `firmware/led_blink.ino`.
 4. Tap **Compile**: the first build downloads the userland (~34 MB) and toolchain (~79 MB); later builds are incremental and report Flash/RAM usage.
@@ -104,7 +104,10 @@ export POCKETMCU_KEYSTORE=/path/to/your.jks
 export POCKETMCU_KEYSTORE_PASSWORD=...
 export POCKETMCU_KEY_ALIAS=...
 export POCKETMCU_KEY_PASSWORD=...
-gradle --no-daemon assembleRelease     # → app/build/outputs/apk/release/app-release.apk
+gradle --no-daemon assembleRelease     # → app/build/outputs/apk/release/app-release.apk (~523 MB)
+```
+
+> Build note: the ESP32 offline runtime `esp32env.tar.xz` (~499 MB) exceeds GitHub's 100 MB per-file limit and is not committed; the Gradle task `fetchEsp32Env` downloads it from CDN into `app/src/main/assets/esp32env.tar.xz` before building (skipped if present). The portable Python archive `python3.tar.xz` is included in the repository.
 ```
 
 > No keystore, password or local SDK path is shipped. The remote environment bundles are referenced by `ProotCompiler.ROOTFS_URL`, `ARDUINO15_URL` and `PYTHON_URL`; re-host them and update those constants for long-term public hosting.

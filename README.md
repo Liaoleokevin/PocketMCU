@@ -2,7 +2,7 @@
 
 **手机端单片机开发 App（Android）**：用一根 OTG 数据线把开发板接到手机，在手机上写代码、一键编译、一键烧录、看串口输出，不依赖电脑。
 
-当前版本：**4.1.0**（versionCode 47，minSdk 26 / Android 8.0+，targetSdk 28 为有意选择）
+当前版本：**4.1.3**（versionCode 50，minSdk 26 / Android 8.0+，targetSdk 28 为有意选择）
 支持语言：**中文 / English**（App 内抽屉底部可一键切换，自动重启生效）
 
 > English README: [README.en.md](README.en.md)
@@ -11,7 +11,7 @@
 
 ## 这是什么
 
-PocketMCU 把真正的 `arduino-cli` + 官方 Arduino 核心 + GCC 工具链放进手机里：App 内置 `proot`，首次编译时自动下载 Ubuntu 22.04 arm64 运行环境与 ESP32 / STM32 工具链，在手机本地完成编译；烧录协议**全部用纯 Java 实现**（Cortex-M SWD 调试寄存器操作 + ST Flash 算法、ESP32 串口 ROM Bootloader），不需要电脑上的任何烧录工具。
+PocketMCU 把真正的 `arduino-cli` + 官方 Arduino 核心 + GCC 工具链放进手机里：App 内置 `proot`，4.1.3 起安装包直接内置完整的 ESP32 离线运行环境（arduino-esp32 3.3.13 + arm64 工具链 + 5 款芯片预编译库 + 便携 Python），首次编译只需本地解压、无需联网下载；STM32 运行环境首次从 CDN 自动下载；烧录协议**全部用纯 Java 实现**（Cortex-M SWD 调试寄存器操作 + ST Flash 算法、ESP32 串口 ROM Bootloader），不需要电脑上的任何烧录工具。
 
 主要面向 **蓝桥杯嵌入式竞赛板 CT117E-M4（STM32G431RBT6）**，同时内置 **STM32 系列** 与 **ESP32 系列**（ESP32 / S2 / S3 / C3 / C6）两个通用系列工具包。
 
@@ -19,11 +19,11 @@ PocketMCU 把真正的 `arduino-cli` + 官方 Arduino 核心 + GCC 工具链放�
 |---|---|---|
 | 蓝桥杯 CT117E-M4（STM32G431RBT6） | arduino-cli + STM32 核心 2.12.0 + arm-none-eabi-gcc 14.2.1（板载 24MHz 外部晶振、128KB Flash / 32KB RAM） | 板载 CMSIS-DAP (DAPLink) → SWD，ST Flash 算法（FLM） |
 | STM32 系列（CMSIS-DAP 自动识别芯片） | 同上（FQBN 按检测到的芯片自动选择） | CMSIS-DAP → SWD，寄存器级直接操作 Flash（F0/F1/F3/F4/G0/G4/L0/L1，F7 只识别不烧录） |
-| ESP32 系列（ESP32 / S2 / S3 / C3 / C6） | arduino-esp32 3.3.13（首次使用时在设备内安装） | USB 串口 ROM Bootloader（esptool 协议，多镜像按 flash_args 偏移写入） |
+| ESP32 系列（ESP32 / S2 / S3 / C3 / C6） | arduino-esp32 3.3.13（4.1.3 起安装包内置离线环境，首次编译本地解压，无需下载） | USB 串口 ROM Bootloader（esptool 协议，多镜像按 flash_args 偏移写入） |
 
 ---
 
-## 4.1.0 功能一览
+## 4.1.3 功能一览
 
 | 模块 | 说明 |
 |---|---|
@@ -44,7 +44,7 @@ PocketMCU 把真正的 `arduino-cli` + 官方 Arduino 核心 + GCC 工具链放�
 
 ## 快速开始（CT117E-M4）
 
-1. 构建或获取 `PocketMCU-4.1.0.apk`（Android 8.0+，手机需支持 USB Host / OTG；首次编译需联网，建议 Wi-Fi）。
+1. 从 [Releases](https://github.com/Liaoleokevin/PocketMCU/releases) 下载 `PocketMCU-4.1.3.apk`（约 523 MB，Android 8.0+，手机需支持 USB Host / OTG；ESP32 环境已内置，首次编译无需下载；STM32 基础环境首次需联网约 113 MB，建议 Wi-Fi）。
 2. 用 **Type-C 数据线**把开发板的**烧录口（CN2，DAPLink 一侧）**接到手机（OTG），确认板上 **J6 (SWCLK) / J7 (NRST) / J8 (SWDIO)** 跳线帽都在；首次使用允许“访问 USB 设备”。
 3. 顶部开发板下拉选择 **蓝桥杯 CT117E-M4（STM32G431RBT6）**（插板后点「识别」也可自动选），然后写代码或导入 `firmware/led_blink.ino`。
 4. 点「编译」：首次会自动下载并解压运行环境与工具链（rootfs 约 34 MB + 工具链约 79 MB）；之后为增量编译，成功后输出 Flash/RAM 占用。
@@ -127,8 +127,10 @@ export POCKETMCU_KEYSTORE=/path/to/your.jks
 export POCKETMCU_KEYSTORE_PASSWORD=...
 export POCKETMCU_KEY_ALIAS=...
 export POCKETMCU_KEY_PASSWORD=...
-gradle --no-daemon assembleRelease     # → app/build/outputs/apk/release/app-release.apk
+gradle --no-daemon assembleRelease     # → app/build/outputs/apk/release/app-release.apk（约 523 MB）
 ```
+
+> 构建说明：ESP32 离线环境包 `esp32env.tar.xz`（约 499 MB）超过 GitHub 单文件 100 MB 限制，未直接入库；`app/build.gradle` 的 `fetchEsp32Env` 任务会在构建前自动从 CDN 下载到 `app/src/main/assets/esp32env.tar.xz`（已存在则跳过）。便携 Python 包 `python3.tar.xz` 已随仓库提供。
 
 > 仓库**不包含**任何 keystore、签名密码或本地 SDK 路径。远程环境包（rootfs / arduino15 / Python）的下载地址在 `ProotCompiler.ROOTFS_URL`、`ARDUINO15_URL`、`PYTHON_URL`，如需长期开源部署请自行转存并替换为稳定镜像。
 

@@ -1,6 +1,6 @@
 # PocketMCU 配置参考
 
-版本：**4.1.0**（versionCode 47）· applicationId `com.pocketmcu`
+版本：**4.1.3**（versionCode 50）· applicationId `com.pocketmcu`
 本文列出：硬件清单、开发板引脚、手机要求、编译工具链、烧录参数、晶振预设、构建环境、文件清单与第三方许可。
 
 ---
@@ -12,7 +12,7 @@
 | # | 物品 | 规格 / 说明 |
 |---|---|---|
 | 1 | 开发板 | 国信长天 **CT117E-M4**（MCU **STM32G431RBT6**，LQFP64，Cortex-M4F 170 MHz，128 KB Flash / 32 KB SRAM，24 MHz HSE 无源晶振；板载 CMSIS-DAP/DAPLink 调试器；2.4 寸 240×320 TFT LCD；8 颗 LED；4 个按键；USB-UART） |
-| 2 | 手机 | Android **8.0+ (API 26+)**，支持 **USB Host / OTG**；建议 4 核以上；STM32 编译预留 ≥ 900 MB，ESP32 首次预留 ≥ 2.6 GB |
+| 2 | 手机 | Android **8.0+ (API 26+)**，支持 **USB Host / OTG**；建议 4 核以上；STM32 编译预留 ≥ 900 MB，ESP32 首次预留 ≥ 3.5 GB |
 | 3 | 数据线 | Type-C **数据线**（仅充电线无效）；Micro-USB 手机需 OTG 转接头 |
 | 4 | 跳线帽 | 板载 **J6 / J7 / J8**（SWCLK / NRST / SWDIO 接调试器），缺任一调试器不可用 |
 
@@ -69,7 +69,7 @@
 | 权限 | `INTERNET`、`ACCESS_NETWORK_STATE`、`WAKE_LOCK`；`uses-feature android.hardware.usb.host`（非必需） |
 | 支持的板型 | 蓝桥杯 CT117E-M4（STM32G431RBT6）；STM32 系列（CMSIS-DAP 自动识别 F0/F1/F3/F4/G0/G4/L0/L1，F7 只识别）；ESP32 系列：ESP32 / ESP32-S2 / ESP32-S3 / ESP32-C3 / ESP32-C6 |
 | 首次下载（STM32） | rootfs ≈ 34 MB + arduino15 ≈ 79 MB（解压后约 600 MB） |
-| 首次下载（ESP32） | 便携 Python ≈ 29 MB + arduino-esp32 3.3.13 核心与工具链约 1.0–1.3 GB（解压后合计约 2.6 GB） |
+| ESP32 环境（4.1.3） | 安装包内置离线环境：arduino-esp32 3.3.13 + arm64 工具链 + 5 款芯片预编译库 + 便携 Python 3.11；首次编译仅本地解压约 2.4 GB，无需联网下载（APK 约 523 MB） |
 
 ---
 
@@ -83,7 +83,7 @@
 | STM32 核心 | **STMicroelectronics:stm32 2.12.0**；交叉编译器 **xpack arm-none-eabi-gcc 14.2.1-1.1**（aarch64） |
 | CT117E-M4 FQBN | `STMicroelectronics:stm32:Nucleo_64:pnum=NUCLEO_G431RB` |
 | STM32 系列 FQBN | 按 SWD 读到的芯片由 `Stm32Catalog` 选（如 `GenF1:pnum=BLUEPILL_F103CB` 等） |
-| ESP32 核心 | **esp32:esp32 3.3.13**，索引 `https://espressif.github.io/arduino-esp32/package_esp32_index.json`，首次使用时在设备内安装 |
+| ESP32 核心 | **esp32:esp32 3.3.13**，索引 `https://espressif.github.io/arduino-esp32/package_esp32_index.json`，4.1.3 起随安装包离线内置 |
 | 便携 Python | 3.11.18（python-build-standalone，aarch64，约 29 MB）解压到 `/root/py3`，供 ESP32 构建脚本 `gen_esp32part.py` 使用 |
 | 并行度 | `--jobs 3`（`ProotCompiler.COMPILE_JOBS = 3`） |
 | 增量构建 | `--build-path /root/build/<草图名>` 持久化；`.pmcu_stamp` 记录 FQBN + 核心版本 + GCC 版本，变化时清空该目录 |
@@ -249,7 +249,7 @@ PocketMCU/
 
 - [ ] 仓库中无 `*.jks`、`key.properties`、`local.properties`、`*.apk`、`.gradle/`、`build/`
 - [ ] `app/build.gradle` 里没有硬编码签名密码（已改为环境变量读取）
-- [ ] `versionCode / versionName` 与 `MainActivity.VERSION_TEXT`、前端欢迎语三处一致（当前 47 / 4.1.0）
+- [ ] `versionCode / versionName` 与 `MainActivity.VERSION_TEXT`、前端欢迎语三处一致（当前 50 / 4.1.3）
 - [ ] 远程环境包 URL 稳定可用（或已换成自己的镜像）
 - [ ] 已决定 License 与是否添加 Issue 模板 / 仓库简介 / Release 附件
 - [ ] 推送后检查 GitHub 默认分支不包含个人构建产物与历史大文件

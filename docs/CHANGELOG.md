@@ -20,6 +20,9 @@
 | 4.0.5 | 抽屉底部按钮改上下满宽布局 |
 | 4.0.6 | 晶振识别（SWD 实测 HSERDY）+ 切换晶振：识别前按钮灰色；7 档时钟预设；选中自动生成文件夹草图（`clock_config.ino` + 主文件），外部晶振失败自动回退 HSI |
 | 4.1.0 | 中英文双语：`I18n.t()` 运行时翻译 + 612 条 `EnCatalog` + 前端 `L10n`/`EN_TEXT` 148 条；抽屉底部语言切换按钮，切换后自动重启；`image_sketch_en.tpl` 英文模板 |
+| 4.1.1 | 修复 `arduino-cli.yaml` 写入空 `network.proxy` 导致所有索引/下载报 `proxyconnect tcp: dial tcp :0: connect: connection refused` 的问题，并自动重写旧配置 |
+| 4.1.2 | 预置最小 `package_index.json` / `library_index.json` 占位，跳过被 DNS 劫持的 `downloads.arduino.cc` 官方索引仍可继续；ESP32 附加索引成功时不再因官方索引失败中断 |
+| 4.1.3 | APK 内置完整 ESP32 离线环境：arduino-esp32 3.3.13、arm64 `esp-x32` / `esp-rv32`、`esptool 5.3.1`、`mklittlefs` / `mkspiffs` / `openocd` / `dfu-util`、ESP32/S2/S3/C3/C6 预编译库与便携 Python 3.11；首次编译本地解压 2.4 GB、不再联网下载；自动清理失败残留；预检空闲空间要求调整到约 3.5 GB |
 
 ## 新增示例（`firmware/`）
 
