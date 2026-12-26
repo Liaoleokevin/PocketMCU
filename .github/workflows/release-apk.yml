@@ -1,0 +1,35 @@
+name: Publish APK release
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download PocketMCU 4.1.0 APK
+        run: |
+          set -e
+          curl -fL --retry 3 --connect-timeout 20 -o PocketMCU-4.1.0.apk "https://aka.doubaocdn.com/s/aDhQQrAIX1"
+          ls -la PocketMCU-4.1.0.apk
+          file PocketMCU-4.1.0.apk
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release create v4.1.0 "PocketMCU-4.1.0.apk#PocketMCU-4.1.0.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "PocketMCU V4.1.0" \
+            --notes "PocketMCU V4.1.0（versionCode 47，Android 8.0+）
+
+- 单 APK 内置三大系列工具包：蓝桥杯 CT117E-M4（STM32G431RBT6）、STM32 通用系列、ESP32 系列
+- 设备内 proot + arduino-cli 编译，纯 Java CMSIS-DAP SWD 与 ESP32 串口烧录
+- 文件夹草图整文件夹合并编译、图片转代码、晶振识别与 7 档时钟切换、中英文界面切换
+
+源码与文档见仓库文件；英文版见 https://github.com/Liaoleokevin/PocketMCU-en"
